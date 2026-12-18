@@ -12,9 +12,12 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Beranda</x-nav-link>
+                    <x-nav-link :href="route('items.index')" :active="request()->routeIs('items.*')">Barang</x-nav-link>
+                    <x-nav-link :href="route('in.create')" :active="request()->routeIs('in.*')">Barang Masuk</x-nav-link>
+                    <x-nav-link :href="route('out.create')" :active="request()->routeIs('out.*')">Barang Keluar</x-nav-link>
+                    <x-nav-link :href="route('opname.create')" :active="request()->routeIs('opname.*')">Stock Opname</x-nav-link>
+                    <x-nav-link :href="route('recap.index')" :active="request()->routeIs('recap.*')">Rekap Bulanan</x-nav-link>
                 </div>
             </div>
 
@@ -67,9 +70,12 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Beranda</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('items.index')" :active="request()->routeIs('items.*')">Barang</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('in.create')" :active="request()->routeIs('in.*')">Barang Masuk</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('out.create')" :active="request()->routeIs('out.*')">Barang Keluar</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('opname.create')" :active="request()->routeIs('opname.*')">Stock Opname</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('recap.index')" :active="request()->routeIs('recap.*')">Rekap Bulanan</x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
