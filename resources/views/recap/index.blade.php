@@ -1,31 +1,52 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="text-xl font-semibold">Rekap Stok Bulanan</h2></x-slot>
-    <div class="mx-auto max-w-5xl py-8 sm:px-6 lg:px-8">
-        <form method="GET" class="mb-4 flex items-center gap-3">
-            <label for="bulan" class="text-sm">Bulan</label>
-            <input type="month" id="bulan" name="bulan" value="{{ $month }}" class="rounded-md border-gray-300 text-sm">
-            <button class="rounded-md bg-gray-800 px-3 py-2 text-sm text-white">Tampilkan</button>
-            <button type="button" onclick="window.print()" class="rounded-md border px-3 py-2 text-sm">Cetak</button>
+    <x-slot name="header">
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Rekap Stok Bulanan</h1>
+        <p class="mt-1 text-sm text-slate-400">Saldo awal bulan selalu sama dengan saldo akhir bulan sebelumnya.</p>
+    </x-slot>
+
+    <x-card>
+        <form method="GET" class="mb-5 flex flex-wrap items-center gap-3">
+            <label for="bulan" class="text-sm text-slate-500 dark:text-slate-400">Bulan</label>
+            <x-text-input id="bulan" type="month" name="bulan" :value="$month" class="max-w-[12rem]" />
+            <x-primary-button>Tampilkan</x-primary-button>
+            <button type="button" onclick="window.print()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5">Cetak</button>
         </form>
 
-        <div class="overflow-x-auto rounded-lg bg-white shadow">
-            <table class="w-full text-sm">
-                <thead class="bg-gray-50 text-left text-gray-500">
-                    <tr><th class="p-3">Kode</th><th>Nama</th><th class="text-right">Saldo awal</th><th class="text-right">Masuk</th><th class="text-right">Keluar</th><th class="p-3 text-right">Saldo akhir</th></tr>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-400 dark:bg-white/5">
+                        <th class="rounded-l-xl px-4 py-3 font-medium">Barang</th>
+                        <th class="px-4 py-3 text-right font-medium">Saldo awal</th>
+                        <th class="px-4 py-3 text-right font-medium">Masuk</th>
+                        <th class="px-4 py-3 text-right font-medium">Keluar</th>
+                        <th class="rounded-r-xl px-4 py-3 text-right font-medium">Saldo akhir</th>
+                    </tr>
                 </thead>
                 <tbody>
                 @foreach ($rows as $r)
-                    <tr class="border-t">
-                        <td class="p-3">{{ $r->code }}</td>
-                        <td>{{ $r->name }} <span class="text-gray-400">({{ $r->unit }})</span></td>
-                        <td class="text-right">{{ $r->opening }}</td>
-                        <td class="text-right text-green-700">+{{ $r->total_in }}</td>
-                        <td class="text-right text-red-700">−{{ $r->total_out }}</td>
-                        <td class="p-3 text-right font-semibold">{{ $r->closing }}</td>
+                    <tr class="border-b border-slate-100 last:border-0 dark:border-white/5">
+                        <td class="px-4 py-4">
+                            <p class="font-medium text-slate-700 dark:text-slate-200">{{ $r->name }} <span class="font-normal text-slate-400">({{ $r->unit }})</span></p>
+                            <p class="text-xs text-slate-400">{{ $r->code }}</p>
+                        </td>
+                        <td class="px-4 py-4 text-right text-slate-500 dark:text-slate-400">{{ $r->opening }}</td>
+                        <td class="px-4 py-4 text-right font-medium text-emerald-500">+{{ $r->total_in }}</td>
+                        <td class="px-4 py-4 text-right font-medium text-rose-500">−{{ $r->total_out }}</td>
+                        <td class="px-4 py-4 text-right font-bold text-slate-900 dark:text-white">{{ $r->closing }}</td>
                     </tr>
                 @endforeach
                 </tbody>
+                <tfoot>
+                    <tr class="border-t-2 border-slate-200 text-slate-500 dark:border-white/10 dark:text-slate-400">
+                        <td class="px-4 py-3 font-semibold">Total semua barang</td>
+                        <td class="px-4 py-3 text-right">{{ $rows->sum('opening') }}</td>
+                        <td class="px-4 py-3 text-right text-emerald-500">+{{ $rows->sum('total_in') }}</td>
+                        <td class="px-4 py-3 text-right text-rose-500">−{{ $rows->sum('total_out') }}</td>
+                        <td class="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white">{{ $rows->sum('closing') }}</td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
-    </div>
+    </x-card>
 </x-app-layout>

@@ -2,4 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-brand-blue: #4d6bfe;
+    --color-brand-purple: #a78bfa;
+    --color-brand-coral: #fb8a67;
+    --color-brand-teal: #2dd9c4;
+    --color-page-dark: #161827;
+    --color-panel-dark: #1f2237;
+    --color-nav-dark: #1b1d30;
+    --shadow-card: 0 1px 3px rgba(15,23,42,.05), 0 10px 30px rgba(15,23,42,.04);
+}
+
 [x-cloak] { display: none !important; }
