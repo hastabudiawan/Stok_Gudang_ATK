@@ -1,58 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Stok Gudang ATK
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pencatatan stok gudang untuk toko alat tulis (Kasus C). Saldo stok selalu bisa dipercaya dan setiap angka bisa ditelusuri sampai ke petugas yang mencatatnya.
 
-## About Laravel
+## 1. Cara Menjalankan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Tech stack dan versi:
+  - PHP 8.3 atau lebih baru (dikembangkan dengan PHP 8.5.9)
+  - Laravel 13 dengan Laravel Breeze (Blade) untuk login
+  - PostgreSQL 15 atau lebih baru
+  - Tailwind CSS, Alpine.js, Chart.js, dan Vite (Node.js 20 atau lebih baru)
+- Prasyarat yang harus terinstall:
+  - PHP 8.3+ dengan ekstensi yang dibutuhkan Laravel, ditambah `pdo_pgsql` (cek dengan `php -m | grep pgsql`)
+  - Composer 2
+  - Node.js 20+ dan npm
+  - PostgreSQL 15+ dan service-nya sudah berjalan
+- Cara mengisi konfigurasi (.env):
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+  ```bash
+  composer install
+  cp .env.example .env
+  php artisan key:generate
+  ```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+  Lalu buka `.env` dan sesuaikan bagian database dengan PostgreSQL di komputer Anda:
 
-## Learning Laravel
+  ```dotenv
+  DB_CONNECTION=pgsql
+  DB_HOST=127.0.0.1
+  DB_PORT=5432
+  DB_DATABASE=stok_gudang
+  DB_USERNAME=postgres
+  DB_PASSWORD=isi_password_postgres_anda
+  ```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+  `APP_TIMEZONE=Asia/Jakarta` dan `APP_LOCALE=id` sudah ada di `.env.example`. Zona waktu ini dipakai untuk menentukan "hari ini" pada validasi tanggal dan transaksi koreksi.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Cara menyiapkan database:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+  ```bash
+  psql -U postgres -c "CREATE DATABASE stok_gudang;"
+  php artisan migrate --seed
+  ```
 
-## Agentic Development
+  Perintah `--seed` membuat akun uji coba dan contoh 10 barang beserta transaksinya.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- Cara menjalankan aplikasi:
 
-```bash
-composer require laravel/boost --dev
+  ```bash
+  npm install
+  npm run build
+  php artisan serve
+  ```
 
-php artisan boost:install
-```
+  Buka http://127.0.0.1:8000 lalu masuk dengan salah satu akun di bagian 2. Untuk menjalankan test otomatis: `php artisan test`.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## 2. Akun Uji Coba
 
-## Contributing
+Semua akun memakai password `password`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Role | Email | Password | Yang bisa dilakukan |
+| --- | --- | --- | --- |
+| Pemilik | owner@tokoatk.test | password | Semua fitur, termasuk menambah, mengubah, dan menonaktifkan barang |
+| Petugas | petugas1@tokoatk.test | password | Mencatat barang masuk/keluar, koreksi, stock opname, melihat riwayat dan rekap |
+| Petugas | petugas2@tokoatk.test | password | Sama seperti petugas 1 (dipakai untuk menguji dua petugas bersamaan) |
+| Petugas | petugas3@tokoatk.test | password | Sama seperti petugas 1 |
 
-## Code of Conduct
+## 3. Keputusan dan Asumsi
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Kenapa memilih kasus ini: Saya memilih Kasus C karena masalah Pak Hendra berpusat pada satu hal, yaitu angka stok yang tidak bisa dipercaya dan tidak bisa ditelusuri. Itu mendorong desain yang tegas di tiga tempat: catatan transaksi yang tidak bisa diubah, penjagaan agar saldo tidak pernah minus, dan perlindungan dari klik ganda. Ketiganya bisa dibuktikan dengan test otomatis, dan masalah lanjutannya (tanggal mundur, stock opname, dua petugas bersamaan) ikut terjawab oleh fondasi yang sama.
 
-## Security Vulnerabilities
+| Hal yang kurang jelas | Keputusan saya | Alasannya |
+| --- | --- | --- |
+| Jumlah barang bulat atau desimal | Bilangan bulat | Barang ATK dihitung per pcs, box, atau rim. Bilangan bulat menghindari selisih pembulatan |
+| Kapan stok disebut "di bawah minimum" | Stok kurang dari stok minimum disebut "Di bawah minimum", stok 0 disebut "Habis" | Sesuai kalimat di soal. Barang habis tetap terlihat walau stok minimumnya 0 |
+| Cara memperbaiki salah input | Transaksi koreksi yang membalik transaksi asal (jenis berlawanan, jumlah sama, tertaut ke transaksi asal), lalu petugas menginput transaksi yang benar. Satu transaksi hanya bisa dikoreksi sekali | Transaksi lama tidak disentuh sama sekali sehingga jejak audit utuh |
+| Tanggal pada transaksi koreksi | Tanggal hari ini, bukan tanggal transaksi asal | Rekap bulan yang sudah lewat tidak berubah diam-diam |
+| Tanggal transaksi biasa | Boleh mundur, tidak boleh melewati hari ini | Mendukung petugas yang telat input dan mencegah salah ketik tahun |
+| Saldo masa lalu dan urutan transaksi dalam satu hari | Sebelum menyimpan, saldo dicek di setiap tanggal sejak tanggal transaksi sampai sekarang. Saldo dinilai per akhir hari | Mencegah saldo masa lalu menjadi minus. Aplikasi hanya mencatat tanggal, bukan jam |
+| Asal angka saldo awal bulan | Dihitung dari seluruh transaksi sebelum tanggal 1, tidak disimpan terpisah | Saldo awal pasti sama dengan saldo akhir bulan sebelumnya |
+| Cara mengisi stok awal barang baru | Lewat menu Barang Masuk, bukan kolom di form barang | Setiap angka punya riwayat dan pelaku |
+| Barang yang sudah pernah bertransaksi | Dinonaktifkan, tidak dihapus | Riwayat transaksi tetap utuh dan bisa ditelusuri |
+| Peran pengguna | Pemilik mengelola barang. Petugas mencatat transaksi, koreksi, opname, serta melihat riwayat dan rekap. Registrasi publik dimatikan, akun dibuat lewat seeder | Soal hanya meminta login bawaan framework, jadi peran dibuat sederhana |
+| Tombol Simpan ditekan berkali-kali atau sinyal putus-sambung | Setiap form membawa kunci unik yang dibuat saat form tampil. Permintaan dengan kunci yang sama hanya diproses sekali. Tombol juga dinonaktifkan setelah diklik | Dijaga di server, jadi tetap aman walau browser mengirim ulang permintaan |
+| Form dari tab lama dikirim lagi setelah transaksinya tersimpan | Dianggap duplikat dan muncul pesan "sudah tersimpan sebelumnya" | Mencegah transaksi dobel lebih penting daripada menyimpan isi form yang sama persis |
+| Dua petugas mengeluarkan stok terakhir bersamaan | Baris barang dikunci selama transaksi database berlangsung (`SELECT ... FOR UPDATE`). Petugas kedua menunggu, lalu ditolak karena saldo sudah habis | Hanya satu yang boleh berhasil |
+| Stock opname | Satu barang per input. Selisihnya dicatat sebagai transaksi penyesuaian bertanggal hari ini. Jika tidak ada selisih, tidak ada transaksi | Sederhana dan jejaknya jelas |
+| Kolom saldo di tabel barang | Disimpan sebagai cache dan diubah dalam transaksi database yang sama dengan pencatatan transaksi. Sumber kebenaran tetap tabel transaksi | Daftar barang cepat dibuka, dan ada test yang membandingkan keduanya |
+| Pilihan database | PostgreSQL | Mendukung kunci baris dan constraint `CHECK` yang menjaga stok tidak minus di level database |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 4. Yang Belum Selesai
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Stock opname baru bisa satu barang per input, belum banyak barang sekaligus.
+- Urutan transaksi dalam satu hari tidak dibedakan karena hanya tanggal yang dicatat, jadi saldo dinilai per akhir hari.
+- Belum ada halaman kelola pengguna. Akun dibuat lewat seeder.
+- Reset kata sandi lewat email belum berfungsi karena layanan email belum dikonfigurasi.
+- Rekap bulanan belum bisa diekspor ke Excel, hanya bisa dicetak.
