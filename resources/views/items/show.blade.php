@@ -1,65 +1,92 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold">{{ $item->code }} — {{ $item->name }}</h2>
-            <x-stock-badge :item="$item" />
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ $item->name }}</h1>
+                    <x-stock-badge :item="$item" />
+                </div>
+                <p class="mt-1 text-sm text-slate-400">Kode {{ $item->code }}</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="{{ route('in.create', ['barang' => $item->id]) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600">
+                    <x-icon name="arrow-in" class="h-4 w-4" /> Barang masuk
+                </a>
+                <a href="{{ route('out.create', ['barang' => $item->id]) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-600">
+                    <x-icon name="arrow-out" class="h-4 w-4" /> Barang keluar
+                </a>
+            </div>
         </div>
     </x-slot>
 
-    <div class="mx-auto max-w-6xl py-8 sm:px-6 lg:px-8">
-        <x-flash />
-        @error('correction') <div class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{{ $message }}</div> @enderror
+    <x-flash />
+    @error('correction')
+        <div class="mb-4 rounded-xl bg-rose-400/15 px-4 py-3 text-sm font-medium text-rose-500">{{ $message }}</div>
+    @enderror
 
-        <div class="mb-4 flex items-center justify-between">
-            <p class="text-lg">Saldo saat ini: <strong>{{ $item->current_stock }} {{ $item->unit }}</strong>
-               <span class="text-sm text-gray-500">(minimum {{ $item->min_stock }})</span></p>
-            <div class="flex gap-2 text-sm">
-                <a href="{{ route('in.create', ['barang' => $item->id]) }}" class="rounded-md bg-green-600 px-3 py-2 text-white">+ Masuk</a>
-                <a href="{{ route('out.create', ['barang' => $item->id]) }}" class="rounded-md bg-red-600 px-3 py-2 text-white">− Keluar</a>
-            </div>
-        </div>
+    <div class="grid gap-4 sm:grid-cols-3">
+        <x-stat-card label="Saldo saat ini" :value="$item->current_stock . ' ' . $item->unit" icon="package" icon-bg="#4d6bfe" caption="stok di gudang" />
+        <x-stat-card label="Stok minimum" :value="$item->min_stock . ' ' . $item->unit" icon="alert" icon-bg="#f4b740" caption="batas untuk beli lagi" />
+        <x-stat-card label="Jumlah transaksi" :value="$transactions->total()" icon="arrows" icon-bg="#2dd9c4" caption="tercatat sejak awal" />
+    </div>
 
-        <div class="overflow-x-auto rounded-lg bg-white shadow">
-            <table class="w-full text-sm">
-                <thead class="bg-gray-50 text-left text-gray-500">
-                    <tr><th class="p-3">Tanggal</th><th>Jenis</th><th class="text-right">Jumlah</th><th>Supplier / Tujuan</th><th>Keterangan</th><th>Dicatat oleh</th><th>Waktu catat</th><th class="p-3"></th></tr>
+    <x-card title="Riwayat Transaksi" class="mt-6">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[900px] border-collapse text-left text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-400 dark:bg-white/5">
+                        <th class="rounded-l-xl px-4 py-3 font-medium">Tanggal</th>
+                        <th class="px-4 py-3 font-medium">Jenis</th>
+                        <th class="px-4 py-3 text-right font-medium">Jumlah</th>
+                        <th class="px-4 py-3 font-medium">Supplier / Tujuan</th>
+                        <th class="px-4 py-3 font-medium">Keterangan</th>
+                        <th class="px-4 py-3 font-medium">Dicatat oleh</th>
+                        <th class="px-4 py-3 font-medium">Waktu catat</th>
+                        <th class="rounded-r-xl px-4 py-3"></th>
+                    </tr>
                 </thead>
                 <tbody>
-                @foreach ($transactions as $t)
-                    <tr class="border-t align-top">
-                        <td class="p-3">{{ $t->transaction_date->format('d/m/Y') }}</td>
-                        <td>
-                            <span class="{{ $t->type->value === 'in' ? 'text-green-700' : 'text-red-700' }}">{{ $t->type->label() }}</span>
-                            @if ($t->kind->value !== 'regular') <span class="ml-1 rounded bg-gray-100 px-1 text-xs">{{ $t->kind->label() }}</span> @endif
+                @forelse ($transactions as $t)
+                    <tr class="border-b border-slate-100 align-top last:border-0 dark:border-white/5">
+                        <td class="px-4 py-4 text-slate-500 dark:text-slate-400">{{ $t->transaction_date->format('d/m/Y') }}</td>
+                        <td class="px-4 py-4">
+                            <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $t->type->value === 'in' ? 'bg-emerald-400/15 text-emerald-500' : 'bg-rose-400/15 text-rose-500' }}">
+                                {{ $t->type->label() }}{{ $t->kind->value !== 'regular' ? ' · ' . $t->kind->label() : '' }}
+                            </span>
                         </td>
-                        <td class="text-right font-medium">{{ $t->type->value === 'in' ? '+' : '−' }}{{ $t->quantity }}</td>
-                        <td>{{ $t->party }}</td>
-                        <td class="max-w-xs">{{ $t->note }}</td>
-                        <td>{{ $t->user->name }}</td>
-                        <td>{{ $t->created_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</td>
-                        <td class="p-3">
+                        <td class="px-4 py-4 text-right font-semibold text-slate-800 dark:text-white">{{ $t->type->value === 'in' ? '+' : '−' }}{{ $t->quantity }}</td>
+                        <td class="px-4 py-4 text-slate-500 dark:text-slate-400">{{ $t->party }}</td>
+                        <td class="max-w-xs px-4 py-4 text-slate-500 dark:text-slate-400">{{ $t->note }}</td>
+                        <td class="px-4 py-4 text-slate-500 dark:text-slate-400">{{ $t->user->name }}</td>
+                        <td class="whitespace-nowrap px-4 py-4 text-slate-500 dark:text-slate-400">{{ $t->created_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</td>
+                        <td class="px-4 py-4">
                             @if ($t->correction)
-                                <span class="text-xs text-gray-500">Sudah dikoreksi (#{{ $t->correction->id }})</span>
+                                <span class="text-xs text-slate-400">Sudah dikoreksi (#{{ $t->correction->id }})</span>
                             @elseif ($t->corrects_id)
-                                <span class="text-xs text-gray-500">Mengoreksi #{{ $t->corrects_id }}</span>
+                                <span class="text-xs text-slate-400">Mengoreksi #{{ $t->corrects_id }}</span>
                             @elseif ($t->kind->value === 'regular')
                                 <details>
-                                    <summary class="cursor-pointer text-xs text-indigo-600">Salah input?</summary>
+                                    <summary class="cursor-pointer text-xs font-medium text-brand-blue">Salah input?</summary>
                                     <form method="POST" action="{{ route('corrections.store', $t) }}" class="mt-2 space-y-2"
                                           x-data="{ sending: false }" @submit="if (sending) { $event.preventDefault() } else { sending = true }">
                                         @csrf
-                                        <input type="hidden" name="idempotency_key" value="{{ Str::uuid() }}">
-                                        <input type="text" name="reason" required maxlength="200" placeholder="Alasan koreksi" class="w-48 rounded-md border-gray-300 text-xs">
-                                        <button :disabled="sending" class="rounded bg-gray-800 px-2 py-1 text-xs text-white disabled:opacity-50">Batalkan transaksi ini</button>
+                                        <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
+                                        <x-text-input type="text" name="reason" required maxlength="200" placeholder="Alasan koreksi" class="w-48 !py-1.5 text-xs" />
+                                        <button type="submit" x-bind:disabled="sending" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50 dark:bg-white/10">
+                                            Batalkan transaksi ini
+                                        </button>
                                     </form>
                                 </details>
                             @endif
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">Belum ada transaksi untuk barang ini.</td></tr>
+                @endforelse
                 </tbody>
             </table>
         </div>
+
         <div class="mt-4">{{ $transactions->links() }}</div>
-    </div>
+    </x-card>
 </x-app-layout>
